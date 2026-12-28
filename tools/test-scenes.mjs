@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import {rooms,areaSchedule} from '../src/data.js';import {sceneFor} from '../src/scene.js';
+assert.equal(rooms.length,15);assert.equal(new Set(rooms.map(r=>r.id)).size,15);assert.equal(rooms.filter(r=>r.group==='Bedrooms').length,4);
+const sum=rooms.reduce((n,r)=>n+r.area,0);assert.ok(Math.abs(sum-1204.60)<.02);assert.ok(Math.abs(1420-sum-215.40)<.02);assert.equal(areaSchedule.length,6);
+for(const r of rooms){let s=sceneFor(r);assert.equal(s.bounds[2],r.w);assert.equal(s.bounds[3],r.d);assert.ok(Math.abs(r.w*r.d-r.area)<.01);assert.ok(s.objects.length>5);for(const o of s.objects){assert.equal(o.matrix.length,16);assert.ok([...o.matrix,...o.color].every(Number.isFinite));}assert.ok(fs.existsSync(new URL('../assets/'+(r.ref.startsWith('social:')?'social-concepts.png':r.ref),import.meta.url)))}
+let s=sceneFor(null);assert.ok(s.objects.length>400);console.log('PASS: 15 rooms; labeled area '+sum.toFixed(2)+' sq ft; '+s.objects.length+' overview meshes; finite geometry; reference assets present.');
